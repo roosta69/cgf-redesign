@@ -1,0 +1,2481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CGF — A studio of three.</title>
+<meta name="description" content="CGF is a three-person agency. Strategy, craft, and code under one roof. We run growth, make the work, and ship the systems — without the coordination tax of bigger shops." />
+<meta name="author" content="CGF Agency" />
+<meta property="og:title" content="CGF Agency" />
+<meta property="og:description" content="A studio of three: strategy, craft, code." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..800,0..100;1,9..144,300..800,0..100&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+/* ─────────────────────────────────────────────────────
+   CGF — design tokens
+   ───────────────────────────────────────────────────── */
+:root {
+  --paper:        #F3EEE3;
+  --paper-deep:   #EBE4D4;
+  --paper-edge:   #DBD2BC;
+  --ink:          #14130F;
+  --ink-soft:     #2B2922;
+  --muted:        #6B6759;
+  --rule:         #C9C0A8;
+  --accent:       #B84A22;
+  --accent-deep:  #8C3417;
+  --accent-soft:  #E8C8B6;
+  --field:        #ECE5D3;
+  --selection:    #F7CCB6;
+
+  --serif: "Fraunces", "Times New Roman", serif;
+  --sans:  "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono:  "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --max:  1280px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --section-y: clamp(72px, 10vw, 144px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  overflow-x: hidden;
+  line-height: 1.55;
+  font-feature-settings: "ss01", "cv11", "ss03";
+}
+
+::selection { background: var(--selection); color: var(--ink); }
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+
+/* Subtle paper-grain — radial dots overlay, easy on the eyes */
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(rgba(20,19,15,0.035) 1px, transparent 1px),
+    radial-gradient(rgba(20,19,15,0.020) 1px, transparent 1px);
+  background-size: 3px 3px, 7px 7px;
+  background-position: 0 0, 1px 1px;
+  z-index: 1;
+  mix-blend-mode: multiply;
+}
+
+main, header, footer { position: relative; z-index: 2; }
+
+/* ─────────────────────────────────────────────────────
+   Typography primitives
+   ───────────────────────────────────────────────────── */
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.eyebrow::before {
+  content: "";
+  width: 14px; height: 1px; background: var(--muted);
+  display: inline-block;
+}
+
+.section-no {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-variation-settings: "opsz" 144, "SOFT" 30;
+  letter-spacing: -0.022em;
+  line-height: 1.02;
+  margin: 0;
+  color: var(--ink);
+}
+
+h2 {
+  font-size: clamp(36px, 6vw, 80px);
+  line-height: 0.98;
+  letter-spacing: -0.028em;
+}
+
+h3 {
+  font-size: clamp(22px, 2.4vw, 32px);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+h4 {
+  font-size: 18px;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+p { margin: 0; }
+
+.serif-italic {
+  font-family: var(--serif);
+  font-style: italic;
+  font-variation-settings: "opsz" 144, "SOFT" 80;
+}
+
+/* ─────────────────────────────────────────────────────
+   Layout helpers
+   ───────────────────────────────────────────────────── */
+.wrap {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.rule { height: 1px; background: var(--rule); width: 100%; }
+.rule-soft { height: 1px; background: var(--rule); opacity: 0.55; }
+
+.section { padding: var(--section-y) 0; }
+.section-tight { padding: clamp(48px, 7vw, 96px) 0; }
+
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 24px;
+}
+@media (max-width: 768px) {
+  .grid-12 { gap: 14px; }
+}
+
+/* ─────────────────────────────────────────────────────
+   Top bar
+   ───────────────────────────────────────────────────── */
+header.top {
+  position: sticky; top: 0;
+  z-index: 50;
+  background: rgba(243, 238, 227, 0.84);
+  backdrop-filter: saturate(140%) blur(8px);
+  -webkit-backdrop-filter: saturate(140%) blur(8px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.top-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 144, "SOFT" 0, "wght" 500;
+  font-size: 26px;
+  letter-spacing: -0.04em;
+}
+.wordmark .dot {
+  width: 6px; height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: inline-block;
+  transform: translateY(-2px);
+}
+.wordmark small {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+nav.top-nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+nav.top-nav a.link {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  position: relative;
+  padding: 6px 0;
+  transition: color 0.2s ease;
+}
+nav.top-nav a.link:hover { color: var(--accent); }
+nav.top-nav a.link::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+nav.top-nav a.link:hover::after { transform: scaleX(1); }
+
+@media (max-width: 760px) {
+  nav.top-nav { display: none; }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 22px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  transition: transform 0.25s ease, background 0.25s ease;
+  cursor: pointer;
+}
+.btn:hover { background: var(--accent); border-color: var(--accent); transform: translateY(-1px); }
+.btn .arrow { display: inline-block; transition: transform 0.25s ease; }
+.btn:hover .arrow { transform: translateX(4px); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.btn-ghost:hover { background: var(--ink); color: var(--paper); }
+
+/* ─────────────────────────────────────────────────────
+   Hero
+   ───────────────────────────────────────────────────── */
+.hero {
+  padding-top: clamp(64px, 9vw, 130px);
+  padding-bottom: clamp(40px, 6vw, 80px);
+  position: relative;
+}
+
+.hero .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  background: var(--paper-deep);
+  border: 1px solid var(--rule);
+  padding: 8px 14px;
+  border-radius: 999px;
+}
+.hero .status .pulse {
+  width: 8px; height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  position: relative;
+}
+.hero .status .pulse::after {
+  content: "";
+  position: absolute; inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  opacity: 0.4;
+  animation: pulse 2.2s ease-out infinite;
+}
+@keyframes pulse {
+  0% { transform: scale(0.7); opacity: 0.6; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+.hero-grid {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  align-items: end;
+}
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; }
+}
+
+.hero-display {
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 144, "SOFT" 40, "wght" 420;
+  font-size: clamp(64px, 12vw, 176px);
+  letter-spacing: -0.045em;
+  line-height: 0.86;
+  color: var(--ink);
+}
+.hero-display em {
+  font-style: italic;
+  font-variation-settings: "opsz" 144, "SOFT" 100, "wght" 400;
+  color: var(--accent);
+}
+.hero-display .amp {
+  font-style: italic;
+  color: var(--accent);
+  font-variation-settings: "opsz" 144, "SOFT" 100, "wght" 400;
+  display: inline-block;
+  transform: translateY(0.04em);
+}
+
+.hero-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  align-self: end;
+  max-width: 460px;
+  justify-self: end;
+}
+@media (max-width: 900px) { .hero-meta { justify-self: start; } }
+
+.hero-lede {
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 36, "SOFT" 50, "wght" 380;
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.42;
+  letter-spacing: -0.005em;
+  color: var(--ink-soft);
+}
+
+.hero-cta-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Footer-of-hero ticker */
+.hero-ticker {
+  margin-top: clamp(40px, 6vw, 72px);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 18px 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+@media (max-width: 760px) {
+  .hero-ticker { grid-template-columns: repeat(2, 1fr); gap: 14px 20px; }
+}
+.tick {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tick .n {
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 144, "SOFT" 30;
+  font-size: clamp(28px, 3.4vw, 42px);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-feature-settings: "tnum", "ss01";
+}
+.tick .n sup { font-size: 0.55em; vertical-align: baseline; color: var(--accent); margin-left: 2px; }
+.tick .lbl {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ─────────────────────────────────────────────────────
+   Section header (eyebrow + title row)
+   ───────────────────────────────────────────────────── */
+.section-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  align-items: end;
+  padding-bottom: 40px;
+}
+@media (max-width: 900px) {
+  .section-head { grid-template-columns: 1fr; gap: 18px; padding-bottom: 28px; }
+}
+.section-head .left { display: flex; flex-direction: column; gap: 18px; }
+.section-head .right {
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 36, "SOFT" 40;
+  font-size: clamp(17px, 1.5vw, 20px);
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  color: var(--ink-soft);
+  max-width: 520px;
+  justify-self: end;
+}
+@media (max-width: 900px) { .section-head .right { justify-self: start; } }
+
+/* ─────────────────────────────────────────────────────
+   Manifesto
+   ───────────────────────────────────────────────────── */
+.manifesto {
+  background: var(--paper-deep);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.tenet {
+  display: grid;
+  grid-template-columns: 80px 1fr 1.4fr;
+  gap: 32px;
+  padding: 36px 0;
+  border-bottom: 1px solid var(--rule);
+  align-items: baseline;
+}
+.tenet:last-child { border-bottom: 0; }
+@media (max-width: 860px) {
+  .tenet { grid-template-columns: 60px 1fr; row-gap: 10px; }
+  .tenet .tenet-body { grid-column: 2; }
+}
+
+.tenet .roman {
+  font-family: var(--serif);
+  font-style: italic;
+  font-variation-settings: "opsz" 144, "SOFT" 80;
+  font-size: 36px;
+  color: var(--accent);
+  letter-spacing: 0;
+}
+.tenet .tenet-title {
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 60, "SOFT" 30;
+  font-size: clamp(22px, 2.2vw, 30px);
+  letter-spacing: -0.018em;
+  line-height: 1.12;
+  color: var(--ink);
+}
+.tenet .tenet-body {
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 540px;
+}
+
+/* ─────────────────────────────────────────────────────
+   Practice / Services
+   ───────────────────────────────────────────────────── */
+.practice-row {
+  display: grid;
+  grid-template-columns: 90px 1.4fr 2.2fr 0.9fr;
+  gap: 28px;
+  align-items: baseline;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--rule);
+  cursor: default;
+  transition: background 0.25s ease, padding 0.25s ease;
+}
+.practice-row:hover {
+  background: linear-gradient(90deg, rgba(184,74,34,0.04), rgba(184,74,34,0));
+}
+.practice-row:first-child { border-top: 1px solid var(--rule); }
+@media (max-width: 900px) {
+  .practice-row { grid-template-columns: 56px 1fr; row-gap: 8px; }
+  .practice-row .deliver, .practice-row .lead { grid-column: 2; }
+}
+.practice-row .pno {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  padding-top: 8px;
+}
+.practice-row .pname {
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 144, "SOFT" 30;
+  font-size: clamp(28px, 3.2vw, 44px);
+  letter-spacing: -0.028em;
+  line-height: 1;
+}
+.practice-row:hover .pname { color: var(--accent); }
+.practice-row .deliver {
+  color: var(--ink-soft);
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+.practice-row .deliver ul {
+  list-style: none;
+  margin: 0; padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.practice-row .deliver li {
+  position: relative;
+  padding-left: 18px;
+}
+.practice-row .deliver li::before {
+  content: "—";
+  position: absolute; left: 0; top: 0;
+  color: var(--accent);
+  font-family: var(--serif);
+}
+.practice-row .lead {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1.6;
+  text-align: right;
+}
+@media (max-width: 900px) {
+  .practice-row .lead { text-align: left; }
+}
+
+/* ─────────────────────────────────────────────────────
+   Case studies — ledger
+   ───────────────────────────────────────────────────── */
+.case {
+  display: grid;
+  grid-template-columns: 0.7fr 1.9fr 0.9fr;
+  gap: 28px;
+  padding: 56px 0;
+  border-top: 1px solid var(--rule);
+  align-items: start;
+}
+.case:last-child { border-bottom: 1px solid var(--rule); }
+@media (max-width: 900px) {
+  .case { grid-template-columns: 1fr; gap: 18px; padding: 36px 0; }
+}
+
+.case .meta {
+  display: grid;
+  gap: 10px;
+}
+.case .meta dt {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.case .meta dd {
+  margin: 0 0 8px 0;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.case .body .name {
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 144, "SOFT" 20, "wght" 460;
+  font-size: clamp(40px, 6vw, 84px);
+  letter-spacing: -0.04em;
+  line-height: 0.94;
+  color: var(--ink);
+}
+.case .body .name em {
+  font-style: italic;
+  font-variation-settings: "opsz" 144, "SOFT" 100, "wght" 400;
+}
+.case .body .summary {
+  margin-top: 22px;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 580px;
+}
+
+.case .metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+  text-align: right;
+}
+@media (max-width: 900px) { .case .metric { align-items: flex-start; text-align: left; } }
+.case .metric .big {
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 144, "SOFT" 20;
+  font-size: clamp(48px, 6.5vw, 96px);
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  color: var(--accent);
+  font-feature-settings: "tnum", "ss01";
+}
+.case .metric .lbl {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  max-width: 220px;
+}
+
+/* ─────────────────────────────────────────────────────
+   Team
+   ───────────────────────────────────────────────────── */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+@media (max-width: 900px) {
+  .team-grid { grid-template-columns: 1fr; gap: 0; }
+}
+
+.person {
+  background: var(--paper-deep);
+  border-right: 1px solid var(--rule);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 480px;
+  position: relative;
+  overflow: hidden;
+}
+.person:last-child { border-right: 0; }
+@media (max-width: 900px) {
+  .person { border-right: 0; border-bottom: 1px solid var(--rule); min-height: 360px; }
+  .person:last-child { border-bottom: 0; }
+}
+
+.portrait {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/5;
+  background: var(--paper-edge);
+  overflow: hidden;
+}
+
+/* Decorative svg portraits — geometric, not photo */
+.portrait svg { width: 100%; height: 100%; display: block; }
+
+.person .role {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.person .pname {
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 144, "SOFT" 30;
+  font-size: clamp(34px, 3.6vw, 48px);
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+.person .pquote {
+  font-family: var(--serif);
+  font-style: italic;
+  font-variation-settings: "opsz" 36, "SOFT" 80;
+  font-size: 16.5px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.person .pspec {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 14px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+}
+.person .pspec dt { color: var(--muted); text-transform: uppercase; letter-spacing: 0.14em; }
+.person .pspec dd { margin: 0; }
+
+/* ─────────────────────────────────────────────────────
+   Clients band
+   ───────────────────────────────────────────────────── */
+.clients {
+  padding: 48px 0;
+  text-align: center;
+  border-bottom: 1px solid var(--rule);
+}
+.clients .lbl {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 22px;
+}
+.clients .row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px clamp(20px, 4vw, 56px);
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 60, "SOFT" 20, "wght" 460;
+  font-size: clamp(22px, 2.6vw, 34px);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.clients .row span { display: inline-flex; align-items: center; gap: 14px; }
+.clients .row span::after {
+  content: "·";
+  color: var(--accent);
+  font-size: 0.8em;
+  transform: translateY(-0.06em);
+}
+.clients .row span:last-child::after { display: none; }
+
+/* ─────────────────────────────────────────────────────
+   Pull quote
+   ───────────────────────────────────────────────────── */
+.quote-section {
+  background: var(--ink);
+  color: var(--paper);
+}
+.quote-section h2 {
+  color: var(--paper);
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 144, "SOFT" 40, "wght" 380;
+  font-size: clamp(28px, 4vw, 54px);
+  line-height: 1.12;
+  letter-spacing: -0.022em;
+  max-width: 22ch;
+}
+.quote-section .openq {
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 144, "SOFT" 100;
+  font-style: italic;
+  font-size: clamp(80px, 12vw, 160px);
+  line-height: 0.6;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 12px;
+}
+.quote-section .attribution {
+  margin-top: 36px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-edge);
+}
+.quote-section .attribution .swatch {
+  width: 38px; height: 38px;
+  background: var(--accent-soft);
+  border-radius: 50%;
+  display: inline-block;
+  position: relative; overflow: hidden;
+}
+.quote-section .attribution .swatch::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4), transparent 50%);
+}
+
+/* ─────────────────────────────────────────────────────
+   Process
+   ───────────────────────────────────────────────────── */
+.process-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  align-items: stretch;
+}
+@media (max-width: 900px) {
+  .process-grid { grid-template-columns: 1fr; }
+}
+.phase {
+  padding: 28px 0;
+  border-top: 1px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+}
+.phase .ph-no {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+}
+.phase .ph-no .when { color: var(--accent); font-weight: 600; }
+.phase .ph-name {
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 144, "SOFT" 30;
+  font-size: clamp(26px, 2.4vw, 34px);
+  letter-spacing: -0.022em;
+  line-height: 1.05;
+}
+.phase .ph-body {
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 36ch;
+}
+.phase ul.outputs {
+  list-style: none;
+  margin: 0; padding: 0;
+  display: grid; gap: 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.phase ul.outputs li::before {
+  content: "→ ";
+  color: var(--accent);
+}
+
+/* ─────────────────────────────────────────────────────
+   FAQ
+   ───────────────────────────────────────────────────── */
+.faq {
+  border-top: 1px solid var(--rule);
+}
+.faq details {
+  border-bottom: 1px solid var(--rule);
+  padding: 22px 0;
+}
+.faq summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 32px;
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 60, "SOFT" 30;
+  font-size: clamp(20px, 2vw, 26px);
+  letter-spacing: -0.018em;
+  line-height: 1.2;
+  color: var(--ink);
+  transition: color 0.2s ease;
+}
+.faq summary:hover { color: var(--accent); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary .ind {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.faq summary .plus {
+  font-family: var(--mono);
+  font-size: 18px;
+  color: var(--accent);
+  font-weight: 500;
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+.faq details[open] summary .plus { transform: rotate(45deg); }
+.faq .answer {
+  margin-top: 14px;
+  padding-right: 64px;
+  max-width: 680px;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+/* ─────────────────────────────────────────────────────
+   Contact form
+   ───────────────────────────────────────────────────── */
+.contact {
+  background: var(--paper-deep);
+  border-top: 1px solid var(--rule);
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: clamp(40px, 6vw, 96px);
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .contact-grid { grid-template-columns: 1fr; }
+}
+
+.contact-aside h2 {
+  font-size: clamp(40px, 5vw, 72px);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+}
+.contact-aside h2 em {
+  font-style: italic;
+  font-variation-settings: "opsz" 144, "SOFT" 100;
+  color: var(--accent);
+}
+.contact-aside .lede {
+  margin-top: 18px;
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 36, "SOFT" 50;
+  font-size: 19px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  max-width: 36ch;
+}
+.contact-aside .info {
+  margin-top: 36px;
+  display: grid;
+  gap: 14px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+.contact-aside .info .row { display: flex; justify-content: space-between; gap: 16px; }
+.contact-aside .info .row dt {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.contact-aside .info .row dd {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--ink);
+  text-align: right;
+}
+
+form.inquiry { display: grid; gap: 22px; }
+
+.field { display: grid; gap: 6px; }
+.field label {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.field label .req { color: var(--accent); }
+.field input,
+.field select,
+.field textarea {
+  font-family: var(--sans);
+  font-size: 15.5px;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 0;
+  outline: none;
+  transition: border-color 0.2s ease, padding 0.2s ease;
+  border-radius: 0;
+  appearance: none;
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--muted); }
+.field input:focus,
+.field select:focus,
+.field textarea:focus { border-color: var(--accent); }
+.field textarea { min-height: 110px; resize: vertical; }
+
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+@media (max-width: 600px) { .row-2 { grid-template-columns: 1fr; } }
+
+.submit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+.submit-row .fine {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  max-width: 30ch;
+  line-height: 1.6;
+}
+
+/* Select chevron */
+.field.select-wrap { position: relative; }
+.field.select-wrap::after {
+  content: "↓";
+  position: absolute;
+  right: 4px;
+  bottom: 12px;
+  font-family: var(--mono);
+  color: var(--accent);
+  pointer-events: none;
+}
+
+/* ─────────────────────────────────────────────────────
+   Footer
+   ───────────────────────────────────────────────────── */
+footer.foot {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 64px 0 24px;
+  position: relative;
+}
+.foot-mark {
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 144, "SOFT" 60, "wght" 420;
+  font-size: clamp(96px, 22vw, 280px);
+  letter-spacing: -0.05em;
+  line-height: 0.78;
+  color: var(--paper);
+}
+.foot-mark em {
+  color: var(--accent);
+  font-style: italic;
+  font-variation-settings: "opsz" 144, "SOFT" 100;
+}
+.foot-grid {
+  margin-top: 56px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(243,238,227,0.15);
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 32px;
+}
+@media (max-width: 760px) {
+  .foot-grid { grid-template-columns: 1fr 1fr; }
+}
+.foot-grid .col-title {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(243,238,227,0.5);
+  margin-bottom: 12px;
+}
+.foot-grid a, .foot-grid p {
+  font-size: 14.5px;
+  color: rgba(243,238,227,0.86);
+  line-height: 1.75;
+  display: block;
+}
+.foot-grid a:hover { color: var(--accent-soft); }
+
+.foot-base {
+  margin-top: 40px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(243,238,227,0.10);
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(243,238,227,0.5);
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* ─────────────────────────────────────────────────────
+   Subtle reveal-on-load (no JS dependency)
+   ───────────────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: rise 0.95s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.r1 { animation-delay: 0.05s; }
+.r2 { animation-delay: 0.15s; }
+.r3 { animation-delay: 0.28s; }
+.r4 { animation-delay: 0.42s; }
+.r5 { animation-delay: 0.58s; }
+@keyframes rise {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─────────────────────────────────────────────────────
+   Scroll-progress hairline
+   ───────────────────────────────────────────────────── */
+.scroll-progress {
+  position: fixed;
+  top: 64px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 60;
+  pointer-events: none;
+  background: transparent;
+}
+.scroll-progress .bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-deep));
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.05s linear;
+}
+
+/* ─────────────────────────────────────────────────────
+   Scroll-reveal — generic entrance
+   ───────────────────────────────────────────────────── */
+.sv {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+              transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: opacity, transform;
+}
+.sv.in { opacity: 1; transform: translateY(0); }
+.sv.d1 { transition-delay: 0.06s; }
+.sv.d2 { transition-delay: 0.14s; }
+.sv.d3 { transition-delay: 0.22s; }
+.sv.d4 { transition-delay: 0.30s; }
+.sv.d5 { transition-delay: 0.38s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sv, .reveal { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .pulse::after { animation: none !important; }
+}
+
+/* ─────────────────────────────────────────────────────
+   Tickers — when count-up runs we lock numeric width
+   ───────────────────────────────────────────────────── */
+.tick .n { font-variant-numeric: tabular-nums; }
+.tick .n sup { transition: opacity 0.4s ease; }
+.tick.counting .n sup { opacity: 0; }
+
+/* ─────────────────────────────────────────────────────
+   Marquee — clients band, infinite scroll
+   ───────────────────────────────────────────────────── */
+.marquee {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 26px 0;
+  background: var(--paper);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  gap: clamp(28px, 4vw, 64px);
+  width: max-content;
+  animation: marquee 38s linear infinite;
+}
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee-item {
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 60, "SOFT" 20, "wght" 460;
+  font-size: clamp(22px, 2.6vw, 32px);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(28px, 4vw, 64px);
+}
+.marquee-item .dot {
+  width: 8px; height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.marquee .label {
+  position: absolute;
+  top: 50%;
+  left: var(--gutter);
+  transform: translateY(-50%);
+  background: var(--paper);
+  padding: 4px 12px 4px 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  z-index: 2;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* ─────────────────────────────────────────────────────
+   Filter chips for work
+   ───────────────────────────────────────────────────── */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+  align-items: center;
+}
+.filters .lbl {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-right: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.chip:hover { border-color: var(--ink); }
+.chip[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.chip .count {
+  font-size: 9.5px;
+  opacity: 0.6;
+  letter-spacing: 0.1em;
+}
+
+.case {
+  transition: opacity 0.45s ease, transform 0.45s ease, padding 0.45s ease, max-height 0.5s ease;
+  max-height: 800px;
+  overflow: hidden;
+}
+.case.hidden {
+  opacity: 0;
+  transform: translateY(-12px);
+  max-height: 0;
+  padding: 0;
+  border: 0;
+  pointer-events: none;
+}
+
+/* ─────────────────────────────────────────────────────
+   Cursor-follow preview on case rows
+   ───────────────────────────────────────────────────── */
+.cursor-pip {
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.85);
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--paper);
+  text-align: center;
+  background: var(--accent);
+  box-shadow: 0 30px 60px -20px rgba(20,19,15,0.4);
+  mix-blend-mode: normal;
+}
+.cursor-pip.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.cursor-pip .pip-inner { padding: 0 18px; line-height: 1.4; }
+.cursor-pip .pip-inner small {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  opacity: 0.7;
+  margin-bottom: 4px;
+}
+@media (hover: none), (max-width: 760px) {
+  .cursor-pip { display: none; }
+}
+
+.case { cursor: default; }
+.case:hover .body .name { color: var(--accent); transition: color 0.3s ease; }
+
+/* ─────────────────────────────────────────────────────
+   Live studio clock
+   ───────────────────────────────────────────────────── */
+.clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.clock .openbadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.clock .openbadge .dot {
+  width: 6px; height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(184,74,34,0.4);
+  animation: gentle-pulse 2.4s ease-out infinite;
+}
+.clock .openbadge.closed { color: var(--muted); }
+.clock .openbadge.closed .dot { background: var(--muted); animation: none; }
+@keyframes gentle-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(184,74,34,0.4); }
+  100% { box-shadow: 0 0 0 10px rgba(184,74,34,0); }
+}
+
+/* ─────────────────────────────────────────────────────
+   Team portrait hover behavior
+   ───────────────────────────────────────────────────── */
+.person { transition: background 0.4s ease; }
+.person:hover { background: var(--paper); }
+.portrait svg { transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.person:hover .portrait svg { transform: scale(1.04); }
+.portrait [data-spin] {
+  transform-origin: center;
+  animation: slow-spin 22s linear infinite paused;
+}
+.person:hover .portrait [data-spin] { animation-play-state: running; }
+@keyframes slow-spin { to { transform: rotate(360deg); } }
+.portrait [data-bob] {
+  transform-origin: center;
+  animation: bob 4s ease-in-out infinite paused;
+}
+.person:hover .portrait [data-bob] { animation-play-state: running; }
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.portrait [data-pulse-r] {
+  transform-origin: center;
+  animation: portrait-pulse 2.6s ease-in-out infinite paused;
+}
+.person:hover .portrait [data-pulse-r] { animation-play-state: running; }
+@keyframes portrait-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.92); }
+}
+
+/* ─────────────────────────────────────────────────────
+   Scoping tool (engagement estimator)
+   ───────────────────────────────────────────────────── */
+.scoper {
+  margin-top: 28px;
+  padding: 22px 22px 20px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  border-radius: 14px;
+  display: grid;
+  gap: 16px;
+  position: relative;
+}
+.scoper::before {
+  content: "TOOL";
+  position: absolute;
+  top: -9px;
+  left: 18px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  background: var(--paper);
+  padding: 0 6px;
+  color: var(--muted);
+}
+.scoper .row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.scoper .row > .rlbl {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  min-width: 64px;
+}
+.scoper .pill {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 7px 12px;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink-soft);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.scoper .pill:hover { border-color: var(--ink); }
+.scoper .pill.on {
+  background: var(--accent);
+  color: var(--paper);
+  border-color: var(--accent);
+}
+.scoper .result {
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.scoper .result .est-label {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.scoper .result .est-value {
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 60, "SOFT" 30, "wght" 460;
+  font-size: clamp(22px, 2.6vw, 30px);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-feature-settings: "tnum";
+}
+.scoper .result .est-value .acc { color: var(--accent); }
+
+/* ─────────────────────────────────────────────────────
+   Magnetic CTA (transform set by JS)
+   ───────────────────────────────────────────────────── */
+.btn.magnetic { transition: background 0.25s ease, transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════ HEADER ════════════════════════ -->
+<header class="top">
+  <div class="wrap top-inner">
+    <a href="#top" class="wordmark" aria-label="CGF Agency">
+      <span class="dot"></span>
+      <span>CGF</span>
+      <small>Agency&nbsp;·&nbsp;Est&nbsp;2022</small>
+    </a>
+    <nav class="top-nav">
+      <a class="link" href="#practice">Practice</a>
+      <a class="link" href="#work">Work</a>
+      <a class="link" href="#studio">Studio</a>
+      <a class="link" href="#approach">Approach</a>
+      <a class="link" href="#contact">Contact</a>
+      <a class="btn magnetic" href="#contact">Start a project <span class="arrow">→</span></a>
+    </nav>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"><div class="bar" id="scrollBar"></div></div>
+</header>
+
+<main id="top">
+
+  <!-- ════════════════════════ HERO ════════════════════════ -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="reveal r1">
+        <span class="status">
+          <span class="pulse"></span>
+          Booking Q3 2026 · 2 of 4 retainer slots open
+        </span>
+      </div>
+
+      <div class="hero-grid">
+        <h1 class="hero-display reveal r2">
+          A studio<br>
+          of three<span class="amp">.</span><br>
+          <em>Strategy, craft &amp; code</em>.
+        </h1>
+
+        <div class="hero-meta reveal r3">
+          <p class="hero-lede">
+            CGF is a three-person agency that does the work bigger shops outsource. We run the
+            growth, make the photography, and ship the website — without the coordination tax,
+            account managers, or strategy decks that read like horoscopes.
+          </p>
+          <div class="hero-cta-row">
+            <a class="btn" href="#contact">Start a project <span class="arrow">→</span></a>
+            <a class="btn btn-ghost" href="#work">See the work</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-ticker reveal r4" id="ticker">
+        <div class="tick">
+          <div class="n" data-target="47" data-format="int">0</div>
+          <div class="lbl">Brands launched</div>
+        </div>
+        <div class="tick">
+          <div class="n" data-target="12.4" data-format="usdM" data-decimals="1">$0<sup>M</sup></div>
+          <div class="lbl">Client revenue tracked</div>
+        </div>
+        <div class="tick">
+          <div class="n" data-target="3.1" data-format="x" data-decimals="1">0<sup>×</sup></div>
+          <div class="lbl">Median ROAS, T12M</div>
+        </div>
+        <div class="tick">
+          <div class="n" data-target="11" data-format="int">0</div>
+          <div class="lbl">Industries served</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════ MANIFESTO ════════════════════════ -->
+  <section class="section manifesto" id="approach">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="left">
+          <span class="eyebrow">01 — What we stand for</span>
+          <h2>Five things we believe,<br>so you don't have to ask.</h2>
+        </div>
+        <div class="right">
+          A short manifesto. We've replaced our list of capabilities with a list of commitments,
+          because every agency does paid ads. Few do these.
+        </div>
+      </div>
+
+      <div class="tenets">
+        <article class="tenet sv d1">
+          <div class="roman">I</div>
+          <h3 class="tenet-title">One number per quarter. The rest are diagnostic.</h3>
+          <p class="tenet-body">
+            Before we touch a campaign we agree on the single metric that defines the next 90 days.
+            ROAS, payback period, qualified pipeline — pick one. Everything else is instrumentation,
+            not the scoreboard.
+          </p>
+        </article>
+        <article class="tenet sv d2">
+          <div class="roman">II</div>
+          <h3 class="tenet-title">We don't spend what you can't sustain.</h3>
+          <p class="tenet-body">
+            Spike-and-stall growth is a marketing problem dressed up as a finance problem. If you can't
+            afford a channel for twelve months running, we won't recommend it for ninety days.
+          </p>
+        </article>
+        <article class="tenet sv d3">
+          <div class="roman">III</div>
+          <h3 class="tenet-title">Brand is an asset on the balance sheet.</h3>
+          <p class="tenet-body">
+            Performance gets credit for last-click revenue; brand pays the interest. We treat
+            photography, voice and identity as compounding equity, and we invoice for them
+            accordingly — not as a free gift on top of media.
+          </p>
+        </article>
+        <article class="tenet sv d4">
+          <div class="roman">IV</div>
+          <h3 class="tenet-title">No handoffs. No coordination tax.</h3>
+          <p class="tenet-body">
+            The person writing the email shoots the photo and pushes the page. Three people own
+            every project end-to-end. That's why the work feels coherent, and why we ship in days
+            instead of cycles.
+          </p>
+        </article>
+        <article class="tenet sv d5">
+          <div class="roman">V</div>
+          <h3 class="tenet-title">Same dashboard. Same numbers.</h3>
+          <p class="tenet-body">
+            You log into the same Looker we do. No agency-decked PDFs. If a campaign is bleeding
+            on a Sunday night you'll see it before our Monday call — and so will we.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════ PRACTICE ════════════════════════ -->
+  <section class="section" id="practice">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="left">
+          <span class="eyebrow">02 — The practice</span>
+          <h2>Four chapters, one studio.</h2>
+        </div>
+        <div class="right">
+          We work in four practice areas. Engagements pull from one or all of them, but they
+          run on a single timeline with a single point of contact.
+        </div>
+      </div>
+
+      <div class="practice">
+        <div class="practice-row sv d1">
+          <div class="pno">P / 01</div>
+          <h3 class="pname">Growth&nbsp;media.</h3>
+          <div class="deliver">
+            <ul>
+              <li>Daily ops across Meta, Google, TikTok and YouTube</li>
+              <li>Weekly creative refresh, monthly concept rounds</li>
+              <li>Server-side tracking, attribution glue, post-iOS modeling</li>
+              <li>7-day average from kickoff to live spend</li>
+            </ul>
+          </div>
+          <div class="lead">Lead<br>Cooper</div>
+        </div>
+
+        <div class="practice-row sv d2">
+          <div class="pno">P / 02</div>
+          <h3 class="pname">Brand &amp; image.</h3>
+          <div class="deliver">
+            <ul>
+              <li>Identity systems — wordmarks, type, palettes, voice</li>
+              <li>Photography &amp; motion, shot in-studio or on location</li>
+              <li>Editorial-grade campaign concepting</li>
+              <li>Art direction for paid social and OOH</li>
+            </ul>
+          </div>
+          <div class="lead">Lead<br>Grant</div>
+        </div>
+
+        <div class="practice-row sv d3">
+          <div class="pno">P / 03</div>
+          <h3 class="pname">Web &amp; systems.</h3>
+          <div class="deliver">
+            <ul>
+              <li>Shopify, Webflow and custom builds</li>
+              <li>GA4 + server-side instrumentation</li>
+              <li>CRM, lifecycle and ESP plumbing (Klaviyo, Customer.io)</li>
+              <li>Internal dashboards for whoever owns the P&amp;L</li>
+            </ul>
+          </div>
+          <div class="lead">Lead<br>Fata</div>
+        </div>
+
+        <div class="practice-row sv d4">
+          <div class="pno">P / 04</div>
+          <h3 class="pname">Editorial.</h3>
+          <div class="deliver">
+            <ul>
+              <li>Long-form: 4 anchor pieces per month, ghost-written or co-authored</li>
+              <li>Technical &amp; on-page SEO, content briefs your team can use</li>
+              <li>Newsletter strategy &amp; production</li>
+              <li>Customer storytelling — interviews, cases, founder pieces</li>
+            </ul>
+          </div>
+          <div class="lead">Lead<br>Cooper + Grant</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════ WORK / CASES ════════════════════════ -->
+  <section class="section" id="work" style="border-top:1px solid var(--rule)">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="left">
+          <span class="eyebrow">03 — Selected work</span>
+          <h2>Four engagements,<br>four scoreboards.</h2>
+        </div>
+        <div class="right">
+          We don't run case studies through legal — these are the numbers our clients show
+          their boards. Engagement length and current status noted on each.
+        </div>
+      </div>
+
+      <div class="filters sv" role="tablist" aria-label="Filter case studies">
+        <span class="lbl">Filter—</span>
+        <button class="chip" data-filter="all"   aria-pressed="true">All <span class="count">4</span></button>
+        <button class="chip" data-filter="growth" aria-pressed="false">Growth <span class="count">2</span></button>
+        <button class="chip" data-filter="brand"  aria-pressed="false">Brand <span class="count">3</span></button>
+        <button class="chip" data-filter="web"    aria-pressed="false">Web <span class="count">3</span></button>
+        <button class="chip" data-filter="launch" aria-pressed="false">Launch <span class="count">1</span></button>
+      </div>
+
+      <div class="cases" id="cases">
+        <article class="case sv" data-tags="growth brand web" data-color="#5C3A2A" data-meta="DTC Coffee · 2024">
+          <dl class="meta">
+            <dt>Client</dt><dd>North Field Coffee Co.</dd>
+            <dt>Industry</dt><dd>DTC subscription · Coffee</dd>
+            <dt>Engaged</dt><dd>Jan 2024 — present</dd>
+            <dt>Scope</dt><dd>Growth media · Brand · Web</dd>
+          </dl>
+          <div class="body">
+            <h3 class="name">North Field <em>Coffee</em>.</h3>
+            <p class="summary">
+              Came in at $480k ARR with a Klaviyo flow and a prayer. Re-shot the entire catalog,
+              rebuilt the subscription flow on Shopify, and rebuilt their paid social around two
+              testable concepts a month. Nine months in, subscription is the majority of revenue
+              and the wholesale program is what they take when they want to.
+            </p>
+          </div>
+          <div class="metric">
+            <div class="big">$1.6<sup style="font-size:0.55em;color:var(--accent)">M</sup></div>
+            <div class="lbl">ARR · 9 months from $480k</div>
+          </div>
+        </article>
+
+        <article class="case sv" data-tags="growth brand" data-color="#3B3B40" data-meta="Fine Jewelry · 2025">
+          <dl class="meta">
+            <dt>Client</dt><dd>Sable &amp; Stone</dd>
+            <dt>Industry</dt><dd>Fine jewelry · DTC</dd>
+            <dt>Engaged</dt><dd>Q2 2025 — Q4 2025</dd>
+            <dt>Scope</dt><dd>Growth media · Photography</dd>
+          </dl>
+          <div class="body">
+            <h3 class="name">Sable &amp; <em>Stone</em>.</h3>
+            <p class="summary">
+              90-day sprint. Founder had been running Meta in-house and was profitable at small scale
+              but stuck. We replaced their entire creative library with editorial photography, moved
+              to a problem/solution + UGC concept ladder, and tightened the bottom of the funnel.
+              The number that mattered: blended ROAS, on a 28-day window, at 3× the spend.
+            </p>
+          </div>
+          <div class="metric">
+            <div class="big">4.1<sup style="font-size:0.55em;color:var(--accent)">×</sup></div>
+            <div class="lbl">Blended ROAS · 90 days</div>
+          </div>
+        </article>
+
+        <article class="case sv" data-tags="brand web" data-color="#244035" data-meta="Architecture · 2024">
+          <dl class="meta">
+            <dt>Client</dt><dd>Latch &amp; Co.</dd>
+            <dt>Industry</dt><dd>Architecture · Services</dd>
+            <dt>Engaged</dt><dd>Sep 2024 — Mar 2025</dd>
+            <dt>Scope</dt><dd>Brand · Web · Editorial</dd>
+          </dl>
+          <div class="body">
+            <h3 class="name">Latch &amp; <em>Co</em>.</h3>
+            <p class="summary">
+              A Brooklyn-based architecture practice doing remarkable work but getting three inbound
+              inquiries a month. We rebuilt their identity, shot every completed project on
+              4×5 medium-format, and wrote a quarterly journal with case-study pieces. Inquiries
+              now come pre-qualified — referrals from architects who read the journal.
+            </p>
+          </div>
+          <div class="metric">
+            <div class="big">22<sup style="font-size:0.55em;color:var(--accent)">/mo</sup></div>
+            <div class="lbl">Qualified inbound · from 3</div>
+          </div>
+        </article>
+
+        <article class="case sv" data-tags="launch brand web growth" data-color="#1F2A52" data-meta="SaaS Launch · 2026">
+          <dl class="meta">
+            <dt>Client</dt><dd>Pico Studios</dd>
+            <dt>Industry</dt><dd>SaaS · Creative software</dd>
+            <dt>Engaged</dt><dd>Jan 2026 — Mar 2026</dd>
+            <dt>Scope</dt><dd>Full launch — brand, site, ads, lifecycle</dd>
+          </dl>
+          <div class="body">
+            <h3 class="name">Pico <em>Studios</em>.</h3>
+            <p class="summary">
+              Six weeks, three founders, one launch. Naming, identity, marketing site, Stripe
+              billing, onboarding emails, Product Hunt assets and the first 60 days of paid social.
+              They went from a private beta to a launched company with a real pipeline in the time
+              most agencies take to deliver a brand book.
+            </p>
+          </div>
+          <div class="metric">
+            <div class="big">$210<sup style="font-size:0.55em;color:var(--accent)">k</sup></div>
+            <div class="lbl">Pipeline · launch + 30 days</div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════ CLIENTS BAND ════════════════════════ -->
+  <section class="marquee" aria-label="Working with">
+    <span class="label">Working with —</span>
+    <div class="marquee-track">
+      <span class="marquee-item">North Field Coffee<span class="dot"></span>Sable &amp; Stone<span class="dot"></span>Latch &amp; Co.<span class="dot"></span>Pico Studios<span class="dot"></span>Halftide<span class="dot"></span>Mercer Goods<span class="dot"></span>Atlas &amp; Rye<span class="dot"></span>Greyline<span class="dot"></span>Verde &amp; Co.<span class="dot"></span>Felt &amp; Form<span class="dot"></span></span>
+      <span class="marquee-item" aria-hidden="true">North Field Coffee<span class="dot"></span>Sable &amp; Stone<span class="dot"></span>Latch &amp; Co.<span class="dot"></span>Pico Studios<span class="dot"></span>Halftide<span class="dot"></span>Mercer Goods<span class="dot"></span>Atlas &amp; Rye<span class="dot"></span>Greyline<span class="dot"></span>Verde &amp; Co.<span class="dot"></span>Felt &amp; Form<span class="dot"></span></span>
+    </div>
+  </section>
+
+  <!-- ════════════════════════ PULL QUOTE ════════════════════════ -->
+  <section class="section quote-section">
+    <div class="wrap">
+      <span class="openq">“</span>
+      <h2>
+        CGF doesn't operate like an agency — they operate like a three-person partner team
+        embedded inside your business. The first month felt like hiring three senior people on a
+        Monday. The work felt like that for nine months after.
+      </h2>
+      <div class="attribution">
+        <span class="swatch"></span>
+        Marin Yates &nbsp;·&nbsp; Founder, North Field Coffee Co.
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════ STUDIO / TEAM ════════════════════════ -->
+  <section class="section" id="studio">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="left">
+          <span class="eyebrow">04 — The studio</span>
+          <h2>Three principals.<br>No account managers.</h2>
+        </div>
+        <div class="right">
+          Every project at CGF is run by the three of us. When you email, one of us replies — by
+          name, usually inside the hour, and never from an inbox called <em>hello@</em>.
+        </div>
+      </div>
+
+      <div class="team-grid">
+
+        <article class="person sv">
+          <div class="portrait">
+            <svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#B84A22"/>
+                  <stop offset="1" stop-color="#8C3417"/>
+                </linearGradient>
+              </defs>
+              <rect width="200" height="250" fill="#EBE4D4"/>
+              <g stroke="#14130F" stroke-width="0.8" fill="none" opacity="0.7">
+                <path d="M0 60 L200 60 M0 120 L200 120 M0 180 L200 180"/>
+                <path d="M40 0 L40 250 M100 0 L100 250 M160 0 L160 250"/>
+              </g>
+              <circle cx="100" cy="105" r="48" fill="url(#g1)" opacity="0.92" data-bob/>
+              <rect x="55" y="160" width="90" height="70" fill="#14130F"/>
+              <text x="100" y="240" text-anchor="middle" font-family="JetBrains Mono" font-size="9" letter-spacing="2" fill="#F3EEE3">C / OPS</text>
+            </svg>
+          </div>
+          <div class="role">Cooper · CEO &amp; Growth</div>
+          <h3 class="pname">Cooper.</h3>
+          <p class="pquote">
+            "Most agencies sell decks. We sell a number on a quarterly review. If we can't
+            agree on what number, we won't take the engagement."
+          </p>
+          <dl class="pspec">
+            <dt>Owns</dt><dd>Paid · Strategy</dd>
+            <dt>Before</dt><dd>In-house growth</dd>
+            <dt>Lives</dt><dd>Brooklyn, NY</dd>
+            <dt>Reads</dt><dd>Annual reports</dd>
+          </dl>
+        </article>
+
+        <article class="person sv">
+          <div class="portrait">
+            <svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#14130F"/>
+                  <stop offset="1" stop-color="#2B2922"/>
+                </linearGradient>
+              </defs>
+              <rect width="200" height="250" fill="#EBE4D4"/>
+              <rect x="20" y="20" width="160" height="210" fill="url(#g2)"/>
+              <g data-spin>
+                <circle cx="100" cy="100" r="60" fill="none" stroke="#F3EEE3" stroke-width="1"/>
+                <circle cx="100" cy="100" r="42" fill="none" stroke="#B84A22" stroke-width="1" stroke-dasharray="4 4"/>
+              </g>
+              <circle cx="100" cy="100" r="22" fill="#B84A22" data-pulse-r/>
+              <rect x="92" y="200" width="16" height="16" fill="#F3EEE3"/>
+              <text x="100" y="240" text-anchor="middle" font-family="JetBrains Mono" font-size="9" letter-spacing="2" fill="#F3EEE3">G / IMG</text>
+            </svg>
+          </div>
+          <div class="role">Grant · Creative Director &amp; Photographer</div>
+          <h3 class="pname">Grant.</h3>
+          <p class="pquote">
+            "There's a moment in every brand where the photography stops looking like an
+            agency made it. That's the moment I'm working toward."
+          </p>
+          <dl class="pspec">
+            <dt>Owns</dt><dd>Brand · Image</dd>
+            <dt>Shoots</dt><dd>Mamiya · 4×5</dd>
+            <dt>Lives</dt><dd>Brooklyn, NY</dd>
+            <dt>Reads</dt><dd>Photo monographs</dd>
+          </dl>
+        </article>
+
+        <article class="person sv">
+          <div class="portrait">
+            <svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+              <rect width="200" height="250" fill="#EBE4D4"/>
+              <g fill="#14130F" id="fata-grid">
+                <rect x="20"  y="40"  width="40" height="40" data-cell/>
+                <rect x="80"  y="40"  width="40" height="40" data-cell/>
+                <rect x="140" y="40"  width="40" height="40" data-cell/>
+                <rect x="20"  y="100" width="40" height="40" data-cell/>
+                <rect x="80"  y="100" width="40" height="40" data-cell fill="#B84A22"/>
+                <rect x="140" y="100" width="40" height="40" data-cell/>
+                <rect x="20"  y="160" width="40" height="40" data-cell/>
+                <rect x="80"  y="160" width="40" height="40" data-cell/>
+                <rect x="140" y="160" width="40" height="40" data-cell fill="#B84A22"/>
+              </g>
+              <text x="100" y="232" text-anchor="middle" font-family="JetBrains Mono" font-size="9" letter-spacing="2" fill="#14130F">F / SYS</text>
+            </svg>
+          </div>
+          <div class="role">Fata · Technical Founder</div>
+          <h3 class="pname">Fata.</h3>
+          <p class="pquote">
+            "The marketing site is the easy part. The dashboard that tells you whether the
+            marketing is working — that's where the engineering is."
+          </p>
+          <dl class="pspec">
+            <dt>Owns</dt><dd>Web · Data</dd>
+            <dt>Writes</dt><dd>TS · Python · SQL</dd>
+            <dt>Lives</dt><dd>Brooklyn, NY</dd>
+            <dt>Reads</dt><dd>RFCs · Postgres docs</dd>
+          </dl>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════ PROCESS ════════════════════════ -->
+  <section class="section" style="background:var(--paper-deep); border-top:1px solid var(--rule); border-bottom:1px solid var(--rule);">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="left">
+          <span class="eyebrow">05 — Cadence</span>
+          <h2>What the<br>first 90 days<br>look like.</h2>
+        </div>
+        <div class="right">
+          A retainer engagement at CGF runs on a three-phase rhythm. The phases overlap — the
+          launch is happening while we're still finishing the brief — but the cadence is fixed.
+        </div>
+      </div>
+
+      <div class="process-grid">
+        <div class="phase sv">
+          <div class="ph-no"><span>Phase 01</span><span class="when">Week 1</span></div>
+          <h3 class="ph-name">Audit &amp; brief.</h3>
+          <p class="ph-body">
+            Five days. We open every account, read every Klaviyo flow, look at the last twelve
+            months of P&amp;L, and write a single document. By Friday you have a brief that
+            includes the number we're targeting and what we're stopping.
+          </p>
+          <ul class="outputs">
+            <li>Account audit (paid, web, CRM)</li>
+            <li>Quarterly target memo</li>
+            <li>Stop-doing list</li>
+          </ul>
+        </div>
+
+        <div class="phase sv">
+          <div class="ph-no"><span>Phase 02</span><span class="when">Weeks 2 — 6</span></div>
+          <h3 class="ph-name">Launch &amp; baseline.</h3>
+          <p class="ph-body">
+            The brand, photography, web changes and new campaigns ship in parallel. By week six,
+            the dashboard is live, server-side tracking is firing, and you have at least one
+            statistically meaningful read on creative.
+          </p>
+          <ul class="outputs">
+            <li>First creative batch live</li>
+            <li>Tracking + dashboard</li>
+            <li>Brand &amp; site updates shipped</li>
+          </ul>
+        </div>
+
+        <div class="phase sv">
+          <div class="ph-no"><span>Phase 03</span><span class="when">Week 7+</span></div>
+          <h3 class="ph-name">Optimize &amp; scale.</h3>
+          <p class="ph-body">
+            The studio settles into rhythm. Two creative concepts a month, a weekly read on the
+            target metric, monthly strategic reviews with whoever owns the P&amp;L. Quarterly,
+            we re-bench against the original brief and write the next one.
+          </p>
+          <ul class="outputs">
+            <li>2 creative concepts / mo</li>
+            <li>Weekly metric read</li>
+            <li>Quarterly target reset</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════ FAQ ════════════════════════ -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="left">
+          <span class="eyebrow">06 — Frequently asked</span>
+          <h2>Common questions,<br>direct answers.</h2>
+        </div>
+        <div class="right">
+          The ones we get on every intro call. If yours isn't here, ask in the form below —
+          the answer is usually a sentence, not a deck.
+        </div>
+      </div>
+
+      <div class="faq">
+        <details>
+          <summary>
+            <span><span class="ind">Q / 01&nbsp;&nbsp;</span>What does a typical retainer cost?</span>
+            <span class="plus">+</span>
+          </summary>
+          <div class="answer">
+            Retainers run between $14k and $34k per month depending on practice areas engaged. We
+            send a fixed-price quote after the audit — no hourly billing, no surprise media-management
+            percentages.
+          </div>
+        </details>
+        <details>
+          <summary>
+            <span><span class="ind">Q / 02&nbsp;&nbsp;</span>Do you do project work, or only retainers?</span>
+            <span class="plus">+</span>
+          </summary>
+          <div class="answer">
+            Both. Launches and rebrands run as fixed-scope projects (typically 6 — 12 weeks). Ongoing
+            growth, brand and web work runs as a retainer with a 90-day minimum.
+          </div>
+        </details>
+        <details>
+          <summary>
+            <span><span class="ind">Q / 03&nbsp;&nbsp;</span>Who owns the work — the brand, the code, the campaigns?</span>
+            <span class="plus">+</span>
+          </summary>
+          <div class="answer">
+            You do. All deliverables, accounts, raw files, source code and ad accounts sit on
+            infrastructure you own. We're listed as managers, not account holders. You can fire us
+            on a Friday and still log in on a Monday.
+          </div>
+        </details>
+        <details>
+          <summary>
+            <span><span class="ind">Q / 04&nbsp;&nbsp;</span>How fast can you start?</span>
+            <span class="plus">+</span>
+          </summary>
+          <div class="answer">
+            Audit kicks off within 7 days of a signed engagement. New paid campaigns are usually live
+            inside week two. Brand and web work follows the cadence above.
+          </div>
+        </details>
+        <details>
+          <summary>
+            <span><span class="ind">Q / 05&nbsp;&nbsp;</span>Is there a minimum revenue to work with you?</span>
+            <span class="plus">+</span>
+          </summary>
+          <div class="answer">
+            For retainers — yes, we ask that you're past $50k/mo in revenue (or have venture capital
+            covering an equivalent runway). For launches and rebrands, no minimum.
+          </div>
+        </details>
+        <details>
+          <summary>
+            <span><span class="ind">Q / 06&nbsp;&nbsp;</span>Do you take equity instead of cash?</span>
+            <span class="plus">+</span>
+          </summary>
+          <div class="answer">
+            Occasionally. We've taken partial equity from two seed-stage clients we believed in.
+            We'd rather have the cash, but we're not religious about it.
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════ CONTACT ════════════════════════ -->
+  <section class="section contact" id="contact">
+    <div class="wrap">
+      <div class="contact-grid">
+        <aside class="contact-aside">
+          <span class="eyebrow" style="margin-bottom:18px;display:inline-flex;">07 — Start a project</span>
+          <h2>Tell us<br>about the work<br><em>you'd hire us for</em>.</h2>
+          <p class="lede">
+            Twelve fields. Five minutes. One of us reads every inquiry by name and replies inside
+            one business day — usually faster.
+          </p>
+          <dl class="info">
+            <div class="row"><dt>Email</dt><dd>cgfagency@gmail.com</dd></div>
+            <div class="row"><dt>Studio hours</dt><dd class="clock"><span id="clockTime">—</span><span class="openbadge" id="openBadge"><span class="dot"></span><span id="openText">—</span></span></dd></div>
+            <div class="row"><dt>Location</dt><dd>Brooklyn, NY</dd></div>
+            <div class="row"><dt>Currently</dt><dd>Booking Q3 — 2 slots open</dd></div>
+          </dl>
+
+          <div class="scoper" id="scoper" aria-label="Engagement estimator">
+            <div class="row">
+              <span class="rlbl">Scope</span>
+              <button class="pill on" data-scope="full"   data-low="22000" data-high="34000">Full studio</button>
+              <button class="pill"    data-scope="growth" data-low="14000" data-high="22000">Growth only</button>
+              <button class="pill"    data-scope="brand"  data-low="18000" data-high="28000">Brand sprint</button>
+              <button class="pill"    data-scope="launch" data-low="28000" data-high="48000">Launch sprint</button>
+            </div>
+            <div class="row">
+              <span class="rlbl">Stage</span>
+              <button class="pill on" data-stage="growth" data-mult="1">Growth-stage</button>
+              <button class="pill"    data-stage="seed"   data-mult="0.85">Seed / early</button>
+              <button class="pill"    data-stage="estab"  data-mult="1.15">Established</button>
+            </div>
+            <div class="result">
+              <span class="est-label">Estimate · monthly</span>
+              <span class="est-value"><span id="estLow">$22,000</span> <span class="acc">→</span> <span id="estHigh">$34,000</span></span>
+            </div>
+          </div>
+        </aside>
+
+        <form class="inquiry" onsubmit="event.preventDefault(); document.getElementById('thanks').hidden=false; this.hidden=true;">
+          <div class="row-2">
+            <div class="field">
+              <label for="name">Full name <span class="req">*</span></label>
+              <input id="name" name="name" required placeholder="Marin Yates" />
+            </div>
+            <div class="field">
+              <label for="email">Email <span class="req">*</span></label>
+              <input id="email" name="email" required type="email" placeholder="marin@northfield.co" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="company">Company or brand</label>
+              <input id="company" name="company" placeholder="North Field Coffee Co." />
+            </div>
+            <div class="field">
+              <label for="url">Website</label>
+              <input id="url" name="url" type="url" placeholder="northfield.co" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field select-wrap">
+              <label for="biz">Type of business</label>
+              <select id="biz" name="biz">
+                <option>E-commerce / CPG</option>
+                <option>SaaS</option>
+                <option>Services / consultancy</option>
+                <option>Creative / studio</option>
+                <option>Marketplace</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field select-wrap">
+              <label for="rev">Monthly revenue</label>
+              <select id="rev" name="rev">
+                <option>Pre-revenue</option>
+                <option>Under $25k</option>
+                <option>$25k — $75k</option>
+                <option>$75k — $250k</option>
+                <option>$250k — $1M</option>
+                <option>$1M+</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field select-wrap">
+              <label for="spend">Current monthly ad spend</label>
+              <select id="spend" name="spend">
+                <option>None</option>
+                <option>Under $5k</option>
+                <option>$5k — $20k</option>
+                <option>$20k — $75k</option>
+                <option>$75k — $250k</option>
+                <option>$250k+</option>
+              </select>
+            </div>
+            <div class="field select-wrap">
+              <label for="scope">What you're hiring for</label>
+              <select id="scope" name="scope">
+                <option>Retainer — full studio</option>
+                <option>Growth media only</option>
+                <option>Brand / rebrand</option>
+                <option>Launch sprint</option>
+                <option>Web build only</option>
+                <option>Not sure yet</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="msg">Tell us about the work <span class="req">*</span></label>
+            <textarea id="msg" name="msg" required placeholder="What you sell, who buys it, what's working, what isn't, and what you'd want to be true in 90 days."></textarea>
+          </div>
+
+          <div class="submit-row">
+            <div class="fine">
+              We reply to every inquiry within one business day, by a real human, by name.
+            </div>
+            <button class="btn" type="submit">Send inquiry <span class="arrow">→</span></button>
+          </div>
+        </form>
+
+        <div id="thanks" hidden style="grid-column:2; align-self:center;">
+          <span class="eyebrow">Inquiry received</span>
+          <h2 style="margin-top:14px;">Thanks. <em class="serif-italic" style="color:var(--accent)">We'll be in touch.</em></h2>
+          <p class="hero-lede" style="margin-top:18px;">
+            One of the three of us will reply inside one business day, by name.
+            If we'll need a call, we'll send three time slots in the same message.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ════════════════════════ FOOTER ════════════════════════ -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-mark">CGF<em>.</em></div>
+
+    <div class="foot-grid">
+      <div>
+        <div class="col-title">Studio</div>
+        <p>A three-person studio working from Brooklyn, NY.<br>Available worldwide for retainer engagements.</p>
+      </div>
+      <div>
+        <div class="col-title">Practice</div>
+        <a href="#practice">Growth media</a>
+        <a href="#practice">Brand &amp; image</a>
+        <a href="#practice">Web &amp; systems</a>
+        <a href="#practice">Editorial</a>
+      </div>
+      <div>
+        <div class="col-title">Studio</div>
+        <a href="#studio">Cooper</a>
+        <a href="#studio">Grant</a>
+        <a href="#studio">Fata</a>
+        <a href="#approach">What we stand for</a>
+      </div>
+      <div>
+        <div class="col-title">Elsewhere</div>
+        <a href="mailto:cgfagency@gmail.com">cgfagency@gmail.com</a>
+        <a href="#">Instagram</a>
+        <a href="#">LinkedIn</a>
+        <a href="#">Are.na</a>
+      </div>
+    </div>
+
+    <div class="foot-base">
+      <span>© 2026 CGF Agency · Brooklyn, NY</span>
+      <span>Booking Q3 — 2 of 4 slots open</span>
+      <span>Last updated 14.05.2026</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ════════════════════════ CURSOR PIP ════════════════════════ -->
+<div class="cursor-pip" id="pip" aria-hidden="true">
+  <div class="pip-inner"><small id="pipMeta">CASE</small><span id="pipLabel">View</span></div>
+</div>
+
+<script>
+(() => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ───── 1. Scroll progress hairline ───── */
+  const bar = document.getElementById('scrollBar');
+  const updateBar = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    const r = max > 0 ? h.scrollTop / max : 0;
+    bar.style.transform = `scaleX(${r})`;
+  };
+  document.addEventListener('scroll', updateBar, { passive: true });
+  updateBar();
+
+  /* ───── 2. Reveal-on-scroll (IntersectionObserver) ───── */
+  const svs = document.querySelectorAll('.sv');
+  const seen = new WeakSet();
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting || seen.has(e.target)) return;
+      seen.add(e.target);
+      // Group siblings get a small stagger if they don't already have a delay class.
+      const hasDelay = [...e.target.classList].some(c => /^d[1-5]$/.test(c));
+      if (!hasDelay) {
+        const parent = e.target.parentElement;
+        const idx = parent ? [...parent.children].filter(c => c.classList.contains('sv')).indexOf(e.target) : 0;
+        e.target.style.transitionDelay = (Math.min(idx, 4) * 0.08) + 's';
+      }
+      e.target.classList.add('in');
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  svs.forEach(el => io.observe(el));
+
+  /* ───── 3. Count-up ticker ───── */
+  const fmt = (val, format, decimals = 0) => {
+    const n = Number(val);
+    const fixed = n.toFixed(decimals);
+    if (format === 'usdM') return `$${fixed}<sup>M</sup>`;
+    if (format === 'x')    return `${fixed}<sup>×</sup>`;
+    if (format === 'int')  return Math.round(n).toString();
+    return fixed;
+  };
+  const countUp = (el) => {
+    if (reduce) {
+      const target = parseFloat(el.dataset.target);
+      el.innerHTML = fmt(target, el.dataset.format, parseInt(el.dataset.decimals || '0'));
+      return;
+    }
+    const target = parseFloat(el.dataset.target);
+    const decimals = parseInt(el.dataset.decimals || '0');
+    const fmtFn = (v) => fmt(v, el.dataset.format, decimals);
+    const dur = 1400;
+    const start = performance.now();
+    const tick = (t) => {
+      const p = Math.min(1, (t - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.innerHTML = fmtFn(target * eased);
+      if (p < 1) requestAnimationFrame(tick);
+      else el.innerHTML = fmtFn(target);
+    };
+    requestAnimationFrame(tick);
+  };
+  const tickerEl = document.getElementById('ticker');
+  if (tickerEl) {
+    const tio = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.querySelectorAll('.n[data-target]').forEach(countUp);
+          tio.disconnect();
+        }
+      });
+    }, { threshold: 0.4 });
+    tio.observe(tickerEl);
+  }
+
+  /* ───── 4. Filter chips on cases ───── */
+  const chips = document.querySelectorAll('.chip[data-filter]');
+  const cases = document.querySelectorAll('#cases .case');
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const filter = chip.dataset.filter;
+      chips.forEach(c => c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'));
+      cases.forEach(c => {
+        const tags = (c.dataset.tags || '').split(/\s+/);
+        const show = filter === 'all' || tags.includes(filter);
+        c.classList.toggle('hidden', !show);
+      });
+    });
+  });
+
+  /* ───── 5. Live studio clock + open/closed ───── */
+  const clockTime = document.getElementById('clockTime');
+  const openBadge = document.getElementById('openBadge');
+  const openText  = document.getElementById('openText');
+  const tickClock = () => {
+    try {
+      const now = new Date();
+      const fmt = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        hour12: false, hour: '2-digit', minute: '2-digit', weekday: 'short'
+      }).formatToParts(now);
+      const get = (t) => (fmt.find(p => p.type === t) || {}).value || '';
+      const hr = parseInt(get('hour'), 10);
+      const mn = get('minute');
+      const wd = get('weekday'); // Mon, Tue, ...
+      const weekday = ['Mon','Tue','Wed','Thu','Fri'].includes(wd);
+      const open = weekday && hr >= 9 && hr < 18;
+      clockTime.textContent = `${String(hr).padStart(2,'0')}:${mn} ET`;
+      openText.textContent  = open ? 'Open' : 'Closed';
+      openBadge.classList.toggle('closed', !open);
+    } catch (err) {
+      clockTime.textContent = '—';
+      openText.textContent = '';
+    }
+  };
+  tickClock();
+  setInterval(tickClock, 30 * 1000);
+
+  /* ───── 6. Cursor-follow pip on case rows ───── */
+  const pip = document.getElementById('pip');
+  const pipMeta = document.getElementById('pipMeta');
+  const pipLabel = document.getElementById('pipLabel');
+  let pipX = 0, pipY = 0, targetX = 0, targetY = 0, pipOn = false;
+
+  document.querySelectorAll('.case').forEach(c => {
+    c.addEventListener('mouseenter', (e) => {
+      pipOn = true;
+      pip.classList.add('on');
+      pip.style.background = c.dataset.color || 'var(--accent)';
+      pipMeta.textContent = c.dataset.meta || 'CASE';
+      pipLabel.textContent = 'View';
+    });
+    c.addEventListener('mouseleave', () => {
+      pipOn = false;
+      pip.classList.remove('on');
+    });
+  });
+  document.addEventListener('mousemove', (e) => {
+    targetX = e.clientX;
+    targetY = e.clientY;
+  });
+  const raf = () => {
+    pipX += (targetX - pipX) * 0.18;
+    pipY += (targetY - pipY) * 0.18;
+    pip.style.left = pipX + 'px';
+    pip.style.top  = pipY + 'px';
+    requestAnimationFrame(raf);
+  };
+  if (!reduce) requestAnimationFrame(raf);
+
+  /* ───── 7. Magnetic primary CTA ───── */
+  if (!reduce) {
+    document.querySelectorAll('.btn.magnetic').forEach(btn => {
+      btn.addEventListener('mousemove', (e) => {
+        const r = btn.getBoundingClientRect();
+        const x = e.clientX - (r.left + r.width / 2);
+        const y = e.clientY - (r.top + r.height / 2);
+        btn.style.transform = `translate(${x * 0.18}px, ${y * 0.22}px)`;
+      });
+      btn.addEventListener('mouseleave', () => {
+        btn.style.transform = '';
+      });
+    });
+  }
+
+  /* ───── 8. Engagement scoping tool ───── */
+  const scoper = document.getElementById('scoper');
+  if (scoper) {
+    const fmtUSD = (n) => '$' + Math.round(n / 500) * 500 / 1000 + 'k';
+    const fmt$ = (n) => {
+      // round to nearest 500, show as "$X,XXX"
+      const r = Math.round(n / 500) * 500;
+      return '$' + r.toLocaleString('en-US');
+    };
+    const calc = () => {
+      const scopeEl = scoper.querySelector('.pill.on[data-scope]');
+      const stageEl = scoper.querySelector('.pill.on[data-stage]');
+      if (!scopeEl || !stageEl) return;
+      const lo = parseInt(scopeEl.dataset.low, 10);
+      const hi = parseInt(scopeEl.dataset.high, 10);
+      const m  = parseFloat(stageEl.dataset.mult);
+      document.getElementById('estLow').textContent  = fmt$(lo * m);
+      document.getElementById('estHigh').textContent = fmt$(hi * m);
+    };
+    scoper.querySelectorAll('.pill').forEach(p => {
+      p.addEventListener('click', () => {
+        const key = p.dataset.scope ? 'scope' : (p.dataset.stage ? 'stage' : null);
+        if (!key) return;
+        scoper.querySelectorAll(`.pill[data-${key}]`).forEach(sib => sib.classList.toggle('on', sib === p));
+        calc();
+      });
+    });
+    calc();
+  }
+
+  /* ───── 9. Form thank-you + scoper handoff ───── */
+  const form = document.querySelector('form.inquiry');
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      form.hidden = true;
+      const t = document.getElementById('thanks');
+      if (t) t.hidden = false;
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
